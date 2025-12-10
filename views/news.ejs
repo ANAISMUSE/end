@@ -1,0 +1,516 @@
+<%- include('partials/header', { 
+    title: '最新资讯 - K-Pop Universe', 
+    currentPage: 'news' 
+}) %>
+<%- include('partials/navbar', { user: user, currentPage: 'news' }) %>
+
+<div class="container mt-4">
+    <!-- 页面标题和搜索 -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2 mb-0">
+            <i class="bi bi-newspaper text-primary me-2"></i>
+            最新资讯
+        </h1>
+        <div class="input-group" style="width: 300px;">
+            <input type="text" class="form-control" placeholder="搜索新闻..." id="newsSearch">
+            <button class="btn btn-outline-primary" onclick="searchNews()">
+                <i class="bi bi-search"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- 新闻分类 -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-primary" onclick="filterNews('all')">全部</button>
+                <button class="btn btn-outline-primary" onclick="filterNews('comeback')">回归</button>
+                <button class="btn btn-outline-primary" onclick="filterNews('concert')">演唱会</button>
+                <button class="btn btn-outline-primary" onclick="filterNews('award')">获奖</button>
+                <button class="btn btn-outline-primary" onclick="filterNews('variety')">综艺</button>
+                <button class="btn btn-outline-primary" onclick="filterNews('schedule')">行程</button>
+                <button class="btn btn-outline-primary" onclick="filterNews('interview')">专访</button>
+                <button class="btn btn-outline-primary" onclick="filterNews('other')">其他</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- 主要新闻内容 -->
+        <div class="col-lg-8">
+            <!-- 头条新闻 -->
+            <div class="card mb-4 headline-card">
+                <img src="/images/news/headline.jpg" class="card-img-top" alt="头条新闻" style="height: 400px; object-fit: cover;">
+                <div class="card-img-overlay d-flex align-items-end" style="background: linear-gradient(to top, rgba(0,0,0,0.8), transparent)">
+                    <div class="text-white">
+                        <span class="badge bg-danger mb-2">头条新闻</span>
+                        <h2 class="card-title">BTS宣布2024世界巡演"永恒之旅"</h2>
+                        <p class="card-text">从首尔启航，跨越全球20个城市，预计观众人数将超过200万</p>
+                        <small>发布时间: 2024-03-15 | 来源: 官方公告</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 新闻列表 -->
+            <div id="newsList">
+                <% const newsItems = [
+                    {
+                        id: 1,
+                        title: 'BLACKPINK新专辑概念照公开',
+                        summary: 'BLACKPINK通过官方社交媒体公开了新专辑的概念照，独特的视觉风格引发粉丝热议。',
+                        category: '回归',
+                        date: '2024-03-14',
+                        author: 'YG Entertainment',
+                        image: 'news1.jpg',
+                        isHot: true
+                    },
+                    {
+                        id: 2,
+                        title: 'TWICE荣获金唱片大奖',
+                        summary: '在第35届金唱片大奖颁奖典礼上，TWICE获得了最佳女子组合奖，连续三年蝉联此奖项。',
+                        category: '获奖',
+                        date: '2024-03-12',
+                        author: 'JYP Entertainment',
+                        image: 'news2.jpg',
+                        isHot: true
+                    },
+                    {
+                        id: 3,
+                        title: 'EXO成员伯贤发布个人单曲',
+                        summary: 'EXO成员伯贤发布了个人单曲《Bambi》，在各大音源榜上获得优异成绩。',
+                        category: '回归',
+                        date: '2024-03-10',
+                        author: 'SM Entertainment',
+                        image: 'news3.jpg',
+                        isHot: false
+                    },
+                    {
+                        id: 4,
+                        title: 'Red Velvet举办线上粉丝见面会',
+                        summary: 'Red Velvet通过线上平台举办了特别粉丝见面会，与全球粉丝进行了互动交流。',
+                        category: '行程',
+                        date: '2024-03-08',
+                        author: '官方公告',
+                        image: 'news4.jpg',
+                        isHot: false
+                    },
+                    {
+                        id: 5,
+                        title: 'NCT 127北美巡演圆满结束',
+                        summary: 'NCT 127的北美巡回演唱会圆满落幕，在多个城市创造了门票销售纪录。',
+                        category: '演唱会',
+                        date: '2024-03-05',
+                        author: 'SM Entertainment',
+                        image: 'news5.jpg',
+                        isHot: true
+                    },
+                    {
+                        id: 6,
+                        title: 'Stray Kids新专辑突破百万销量',
+                        summary: 'Stray Kids最新专辑发行首周销量突破100万张，创造了团体历史最佳成绩。',
+                        category: '回归',
+                        date: '2024-03-03',
+                        author: 'JYP Entertainment',
+                        image: 'news6.jpg',
+                        isHot: false
+                    }
+                ]; %>
+                
+                <% newsItems.forEach(news => { %>
+                <div class="card mb-4 news-card" data-category="<%= news.category %>">
+                    <div class="row g-0">
+                        <div class="col-md-4">
+                            <img src="/images/news/<%= news.image %>" 
+                                 class="img-fluid rounded-start h-100" 
+                                 alt="<%= news.title %>"
+                                 style="object-fit: cover;">
+                        </div>
+                        <div class="col-md-8">
+                            <div class="card-body h-100 d-flex flex-column">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <span class="badge bg-primary"><%= news.category %></span>
+                                        <% if (news.isHot) { %>
+                                        <span class="badge bg-danger ms-1"><i class="bi bi-fire"></i> 热门</span>
+                                        <% } %>
+                                    </div>
+                                    <small class="text-muted"><%= news.date %></small>
+                                </div>
+                                <h5 class="card-title">
+                                    <a href="/news/<%= news.id %>" class="text-decoration-none text-dark">
+                                        <%= news.title %>
+                                    </a>
+                                </h5>
+                                <p class="card-text flex-grow-1"><%= news.summary %></p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">
+                                        <i class="bi bi-person me-1"></i><%= news.author %>
+                                    </small>
+                                    <div class="btn-group">
+                                        <button class="btn btn-outline-primary btn-sm" 
+                                                onclick="shareNews(<%= news.id %>, '<%= news.title %>')">
+                                            <i class="bi bi-share"></i>
+                                        </button>
+                                        <button class="btn btn-outline-primary btn-sm" 
+                                                onclick="saveNews(<%= news.id %>)">
+                                            <i class="bi bi-bookmark"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <% }); %>
+            </div>
+
+            <!-- 分页 -->
+            <nav aria-label="新闻分页" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item disabled">
+                        <a class="page-link" href="#">上一页</a>
+                    </li>
+                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                    <li class="page-item"><a class="page-link" href="#">2</a></li>
+                    <li class="page-item"><a class="page-link" href="#">3</a></li>
+                    <li class="page-item">
+                        <a class="page-link" href="#">下一页</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <!-- 侧边栏 -->
+        <div class="col-lg-4">
+            <!-- 热门新闻 -->
+            <div class="card mb-4">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="bi bi-fire me-2"></i>热门新闻</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        <% newsItems.filter(n => n.isHot).forEach(news => { %>
+                        <a href="/news/<%= news.id %>" class="list-group-item list-group-item-action">
+                            <div class="d-flex align-items-center">
+                                <img src="/images/news/<%= news.image %>" 
+                                     alt="<%= news.title %>"
+                                     class="rounded me-3"
+                                     width="60" height="60" 
+                                     style="object-fit: cover;">
+                                <div>
+                                    <h6 class="mb-0"><%= news.title %></h6>
+                                    <small class="text-muted"><%= news.date %></small>
+                                </div>
+                            </div>
+                        </a>
+                        <% }); %>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 订阅通知 -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-bell me-2"></i>订阅通知</h5>
+                </div>
+                <div class="card-body">
+                    <p>获取最新K-Pop资讯推送</p>
+                    <div class="input-group">
+                        <input type="email" class="form-control" placeholder="请输入邮箱" id="subscribeEmail">
+                        <button class="btn btn-outline-primary" onclick="subscribeNews()">订阅</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 新闻日历 -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-calendar3 me-2"></i>重要日程</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <% const schedules = [
+                            { date: '2024-03-20', event: 'BTS新专辑发布' },
+                            { date: '2024-03-25', event: 'BLACKPINK粉丝见面会' },
+                            { date: '2024-04-01', event: 'TWICE回归直播' },
+                            { date: '2024-04-05', event: 'SM家族演唱会' }
+                        ]; %>
+                        <% schedules.forEach(schedule => { %>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong><%= schedule.event %></strong>
+                                <br>
+                                <small class="text-muted"><%= schedule.date %></small>
+                            </div>
+                            <button class="btn btn-outline-success btn-sm" 
+                                    onclick="addToCalendar('<%= schedule.event %>', '<%= schedule.date %>')">
+                                <i class="bi bi-plus"></i>
+                            </button>
+                        </div>
+                        <% }); %>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 新闻来源 -->
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-building me-2"></i>新闻来源</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="badge bg-danger">SM</span>
+                        <span class="badge bg-dark">YG</span>
+                        <span class="badge bg-primary">JYP</span>
+                        <span class="badge bg-success">HYBE</span>
+                        <span class="badge bg-warning">Starship</span>
+                        <span class="badge bg-secondary">其他</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>
+
+<script>
+// 页面初始化
+document.addEventListener('DOMContentLoaded', function() {
+    highlightActiveFilter();
+    loadMoreNews();
+});
+
+// 高亮当前筛选按钮
+function highlightActiveFilter() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const filter = urlParams.get('filter') || 'all';
+    
+    document.querySelectorAll('.btn-outline-primary').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    
+    const activeBtn = Array.from(document.querySelectorAll('.btn-outline-primary'))
+        .find(btn => btn.textContent.includes(filter));
+    
+    if (activeBtn) {
+        activeBtn.classList.remove('btn-outline-primary');
+        activeBtn.classList.add('btn-primary');
+    }
+}
+
+// 搜索新闻
+function searchNews() {
+    const searchTerm = document.getElementById('newsSearch').value.toLowerCase();
+    const newsCards = document.querySelectorAll('.news-card');
+    
+    newsCards.forEach(card => {
+        const title = card.querySelector('.card-title').textContent.toLowerCase();
+        const summary = card.querySelector('.card-text').textContent.toLowerCase();
+        
+        if (title.includes(searchTerm) || summary.includes(searchTerm)) {
+            card.style.display = 'flex';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+
+// 筛选新闻
+function filterNews(category) {
+    const newsCards = document.querySelectorAll('.news-card');
+    const filterButtons = document.querySelectorAll('.btn-outline-primary, .btn-primary');
+    
+    // 更新按钮状态
+    filterButtons.forEach(btn => {
+        btn.classList.remove('active', 'btn-primary');
+        btn.classList.add('btn-outline-primary');
+    });
+    
+    event.target.classList.remove('btn-outline-primary');
+    event.target.classList.add('active', 'btn-primary');
+    
+    // 筛选新闻
+    newsCards.forEach(card => {
+        if (category === 'all' || card.dataset.category === category) {
+            card.style.display = 'flex';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+    
+    // 更新URL
+    history.pushState(null, '', `?filter=${category}`);
+}
+
+// 分享新闻
+function shareNews(newsId, newsTitle) {
+    const shareUrl = `${window.location.origin}/news/${newsId}`;
+    const shareText = `分享新闻: ${newsTitle}`;
+    
+    if (navigator.share) {
+        navigator.share({
+            title: newsTitle,
+            text: shareText,
+            url: shareUrl
+        });
+    } else {
+        navigator.clipboard.writeText(shareUrl);
+        showToast('新闻链接已复制到剪贴板', 'success');
+    }
+}
+
+// 收藏新闻
+function saveNews(newsId) {
+    const saveBtn = event.target.closest('button');
+    const icon = saveBtn.querySelector('i');
+    
+    if (icon.classList.contains('bi-bookmark')) {
+        icon.classList.remove('bi-bookmark');
+        icon.classList.add('bi-bookmark-fill');
+        saveBtn.classList.add('active');
+        showToast('已添加到收藏', 'success');
+    } else {
+        icon.classList.remove('bi-bookmark-fill');
+        icon.classList.add('bi-bookmark');
+        saveBtn.classList.remove('active');
+        showToast('已从收藏移除', 'info');
+    }
+}
+
+// 订阅新闻
+function subscribeNews() {
+    const email = document.getElementById('subscribeEmail').value;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    
+    if (!emailRegex.test(email)) {
+        showToast('请输入有效的邮箱地址', 'error');
+        return;
+    }
+    
+    // 这里可以添加AJAX请求来保存订阅
+    console.log('订阅邮箱:', email);
+    showToast('订阅成功！', 'success');
+    document.getElementById('subscribeEmail').value = '';
+}
+
+// 添加到日历
+function addToCalendar(event, date) {
+    // 这里可以添加添加到日历的功能
+    showToast(`已添加 ${event} 到日历提醒`, 'success');
+}
+
+// 加载更多新闻
+async function loadMoreNews() {
+    // 这里可以添加AJAX请求来加载更多新闻
+    // 使用无限滚动或分页加载
+}
+
+// 新闻卡片悬停效果
+document.querySelectorAll('.news-card').forEach(card => {
+    card.addEventListener('mouseenter', function() {
+        this.style.transform = 'translateY(-5px)';
+        this.style.boxShadow = '0 10px 25px rgba(0,0,0,0.15)';
+    });
+    
+    card.addEventListener('mouseleave', function() {
+        this.style.transform = 'translateY(0)';
+        this.style.boxShadow = '0 3px 10px rgba(0,0,0,0.1)';
+    });
+});
+
+// 滚动加载更多
+let isLoading = false;
+window.addEventListener('scroll', function() {
+    const scrollPosition = window.innerHeight + window.scrollY;
+    const documentHeight = document.documentElement.scrollHeight;
+    
+    if (scrollPosition >= documentHeight - 500 && !isLoading) {
+        isLoading = true;
+        loadMoreNews().finally(() => {
+            isLoading = false;
+        });
+    }
+});
+</script>
+
+<style>
+.headline-card {
+    border: none;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+.news-card {
+    border: none;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    transition: transform 0.3s, box-shadow 0.3s;
+    cursor: pointer;
+}
+
+.news-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+.news-card img {
+    transition: transform 0.3s;
+}
+
+.news-card:hover img {
+    transform: scale(1.05);
+}
+
+.card-img-overlay {
+    background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 50%, transparent 100%);
+}
+
+.badge.bg-primary {
+    background-color: var(--primary-color) !important;
+}
+
+.btn-group .btn.active {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.list-group-item {
+    border: none;
+    padding: 1rem;
+    transition: background-color 0.2s;
+}
+
+.list-group-item:hover {
+    background-color: rgba(var(--primary-color-rgb), 0.05);
+}
+
+#newsSearch:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.25rem rgba(255, 64, 129, 0.25);
+}
+
+@media (max-width: 768px) {
+    .news-card .row {
+        flex-direction: column;
+    }
+    
+    .news-card .col-md-4 {
+        width: 100%;
+        height: 200px;
+    }
+    
+    .news-card img {
+        height: 100%;
+        width: 100%;
+        object-fit: cover;
+    }
+    
+    .headline-card img {
+        height: 250px;
+    }
+    
+    .d-flex.justify-content-between {
+        flex-wrap: wrap;
+    }
+}
+</style>

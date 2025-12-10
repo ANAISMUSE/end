@@ -1,0 +1,647 @@
+<%- include('partials/header', { 
+    title: artist.name + ' - K-Pop Universe', 
+    currentPage: 'artists' 
+}) %>
+<%- include('partials/navbar', { user: user, currentPage: 'artists' }) %>
+
+<div class="container mt-4">
+    <!-- 艺人头部信息 -->
+    <div class="card mb-4 artist-header-card">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <!-- 艺人图片 -->
+                <div class="col-md-4 text-center">
+                    <img src="/images/artists/<%= artist.name.toLowerCase() %>.jpg" 
+                         alt="<%= artist.name %>"
+                         class="img-fluid rounded-4 shadow-lg"
+                         style="max-height: 350px; object-fit: cover;">
+                </div>
+                
+                <!-- 艺人信息 -->
+                <div class="col-md-8">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h1 class="display-5 fw-bold mb-2"><%= artist.name %></h1>
+                            <p class="lead text-muted">
+                                <i class="bi bi-building me-1"></i><%= artist.company %>
+                            </p>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn btn-primary" id="followArtistBtn">
+                                <i class="bi bi-heart me-1"></i>
+                                <span id="followText">关注</span>
+                                <span class="badge bg-light text-primary ms-2" id="followerCount">1,234</span>
+                            </button>
+                            <button class="btn btn-outline-primary" onclick="shareArtist()">
+                                <i class="bi bi-share"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 艺人标签 -->
+                    <div class="mb-4">
+                        <% const tags = ['流行音乐', '舞蹈组合', '全球偶像', '社交媒体明星']; %>
+                        <% tags.forEach(tag => { %>
+                        <span class="badge bg-primary me-2 mb-2"><%= tag %></span>
+                        <% }); %>
+                    </div>
+                    
+                    <!-- 艺人统计 -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3 col-6">
+                            <div class="text-center p-3 bg-light rounded-3">
+                                <h3 class="text-primary mb-1"><%= artist.members %></h3>
+                                <small class="text-muted">成员数</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <div class="text-center p-3 bg-light rounded-3">
+                                <h3 class="text-success mb-1">12</h3>
+                                <small class="text-muted">专辑数</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <div class="text-center p-3 bg-light rounded-3">
+                                <h3 class="text-warning mb-1">36</h3>
+                                <small class="text-muted">音乐作品</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <div class="text-center p-3 bg-light rounded-3">
+                                <h3 class="text-danger mb-1">15</h3>
+                                <small class="text-muted">奖项</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 艺人简介 -->
+                    <div class="mb-3">
+                        <h5><i class="bi bi-info-circle text-primary me-2"></i>简介</h5>
+                        <p class="mb-0">
+                            <%= artist.name %>是韩国<%= artist.company %>娱乐公司旗下的著名艺人团体，
+                            于<%= new Date(artist.debut).getFullYear() %>年出道。
+                            以其独特的音乐风格和精彩的舞台表演赢得了全球粉丝的喜爱。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 导航标签 -->
+    <ul class="nav nav-tabs mb-4" id="artistTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="music-tab" data-bs-toggle="tab" 
+                    data-bs-target="#music" type="button">
+                <i class="bi bi-music-note-beamed me-1"></i>音乐作品
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="albums-tab" data-bs-toggle="tab" 
+                    data-bs-target="#albums" type="button">
+                <i class="bi bi-disc me-1"></i>专辑
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="mv-tab" data-bs-toggle="tab" 
+                    data-bs-target="#mv" type="button">
+                <i class="bi bi-play-circle me-1"></i>MV
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="news-tab" data-bs-toggle="tab" 
+                    data-bs-target="#news" type="button">
+                <i class="bi bi-newspaper me-1"></i>新闻
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="gallery-tab" data-bs-toggle="tab" 
+                    data-bs-target="#gallery" type="button">
+                <i class="bi bi-images me-1"></i>相册
+            </button>
+        </li>
+    </ul>
+
+    <!-- 标签内容 -->
+    <div class="tab-content" id="artistTabsContent">
+        <!-- 音乐作品 -->
+        <div class="tab-pane fade show active" id="music" role="tabpanel">
+            <div class="row mb-4">
+                <div class="col-md-4 mb-3">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">最热门歌曲</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="list-group list-group-flush">
+                                <% songs.slice(0, 5).forEach((song, index) => { %>
+                                <div class="list-group-item d-flex align-items-center">
+                                    <div class="me-3">
+                                        <span class="badge <%= index < 3 ? 'bg-danger' : 'bg-secondary' %>">
+                                            <%= index + 1 %>
+                                        </span>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-0"><%= song.title %></h6>
+                                        <small class="text-muted"><%= song.artist %></small>
+                                    </div>
+                                    <button class="btn btn-outline-primary btn-sm" 
+                                            onclick="playSong('<%= song.title %>')">
+                                        <i class="bi bi-play"></i>
+                                    </button>
+                                </div>
+                                <% }); %>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-8">
+                    <h4 class="mb-3">所有歌曲</h4>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th width="60">#</th>
+                                    <th>歌曲</th>
+                                    <th>专辑</th>
+                                    <th>发行日期</th>
+                                    <th>时长</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% songs.forEach((song, index) => { %>
+                                <tr>
+                                    <td><%= index + 1 %></td>
+                                    <td>
+                                        <strong><%= song.title %></strong>
+                                        <br>
+                                        <small class="text-muted"><%= song.artist %></small>
+                                    </td>
+                                    <td><%= artist.name %> Vol.<%= Math.floor(index / 5) + 1 %></td>
+                                    <td><%= new Date().toLocaleDateString() %></td>
+                                    <td>3:30</td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <button class="btn btn-outline-primary" 
+                                                    onclick="playSong('<%= song.title %>')">
+                                                <i class="bi bi-play"></i>
+                                            </button>
+                                            <button class="btn btn-outline-primary" 
+                                                    onclick="addToPlaylist('<%= song.title %>')">
+                                                <i class="bi bi-plus"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <% }); %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 专辑 -->
+        <div class="tab-pane fade" id="albums" role="tabpanel">
+            <div class="row g-4">
+                <% const albums = [
+                    { id: 1, name: 'Love Yourself 結 Answer', year: 2018, songs: 25, cover: 'album1.jpg' },
+                    { id: 2, name: 'Map of the Soul: 7', year: 2020, songs: 20, cover: 'album2.jpg' },
+                    { id: 3, name: 'BE', year: 2020, songs: 8, cover: 'album3.jpg' },
+                    { id: 4, name: 'Proof', year: 2022, songs: 35, cover: 'album4.jpg' }
+                ]; %>
+                <% albums.forEach(album => { %>
+                <div class="col-md-3 col-6">
+                    <div class="card album-card">
+                        <img src="/images/albums/<%= album.cover %>" 
+                             class="card-img-top" 
+                             alt="<%= album.name %>"
+                             style="height: 200px; object-fit: cover;">
+                        <div class="card-body">
+                            <h6 class="card-title mb-1"><%= album.name %></h6>
+                            <small class="text-muted">
+                                <%= album.year %>年 · <%= album.songs %>首歌曲
+                            </small>
+                            <div class="mt-2">
+                                <button class="btn btn-sm btn-outline-primary w-100" 
+                                        onclick="viewAlbum(<%= album.id %>)">
+                                    查看专辑
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <% }); %>
+            </div>
+        </div>
+
+        <!-- MV -->
+        <div class="tab-pane fade" id="mv" role="tabpanel">
+            <div class="row g-4">
+                <% const mvs = [
+                    { id: 1, title: 'Dynamite', views: '1.5B', likes: '25M', thumbnail: 'mv1.jpg' },
+                    { id: 2, title: 'Butter', views: '1.2B', likes: '22M', thumbnail: 'mv2.jpg' },
+                    { id: 3, title: 'Permission to Dance', views: '850M', likes: '18M', thumbnail: 'mv3.jpg' },
+                    { id: 4, title: 'Boy With Luv', views: '950M', likes: '20M', thumbnail: 'mv4.jpg' }
+                ]; %>
+                <% mvs.forEach(mv => { %>
+                <div class="col-md-3 col-6">
+                    <div class="card mv-card">
+                        <div class="position-relative">
+                            <img src="/images/mvs/<%= mv.thumbnail %>" 
+                                 class="card-img-top" 
+                                 alt="<%= mv.title %>"
+                                 style="height: 180px; object-fit: cover;">
+                            <div class="mv-overlay">
+                                <button class="btn btn-light" onclick="playMV(<%= mv.id %>)">
+                                    <i class="bi bi-play-fill"></i>
+                                </button>
+                            </div>
+                            <span class="position-absolute top-0 end-0 m-2 badge bg-dark">
+                                <i class="bi bi-play-fill"></i>
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <h6 class="card-title mb-1"><%= mv.title %></h6>
+                            <div class="d-flex justify-content-between text-muted small">
+                                <span><i class="bi bi-eye"></i> <%= mv.views %></span>
+                                <span><i class="bi bi-heart"></i> <%= mv.likes %></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <% }); %>
+            </div>
+        </div>
+
+        <!-- 新闻 -->
+        <div class="tab-pane fade" id="news" role="tabpanel">
+            <% const artistNews = [
+                { id: 1, title: 'BTS宣布2024世界巡演', date: '2024-03-15', source: '官方公告' },
+                { id: 2, title: '新专辑预告发布，引发粉丝热议', date: '2024-03-10', source: '社交媒体' },
+                { id: 3, title: '获得第35届金唱片大奖', date: '2024-03-05', source: '新闻报道' },
+                { id: 4, title: '成员个人活动陆续展开', date: '2024-02-28', source: '官方公告' }
+            ]; %>
+            <div class="list-group">
+                <% artistNews.forEach(item => { %>
+                <a href="/news/<%= item.id %>" class="list-group-item list-group-item-action">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1"><%= item.title %></h6>
+                        <small class="text-muted"><%= item.date %></small>
+                    </div>
+                    <small class="text-muted"><i class="bi bi-newspaper me-1"></i><%= item.source %></small>
+                </a>
+                <% }); %>
+            </div>
+        </div>
+
+        <!-- 相册 -->
+        <div class="tab-pane fade" id="gallery" role="tabpanel">
+            <div class="row g-3">
+                <% for(let i = 1; i <= 12; i++) { %>
+                <div class="col-md-3 col-6">
+                    <div class="card gallery-card">
+                        <img src="/images/gallery/<%= artist.name.toLowerCase() %>_<%= i %>.jpg" 
+                             class="card-img-top" 
+                             alt="<%= artist.name %>照片<%= i %>"
+                             style="height: 200px; object-fit: cover;"
+                             onclick="openImage('<%= i %>')">
+                        <div class="card-footer text-center py-2">
+                            <small class="text-muted">照片 <%= i %></small>
+                        </div>
+                    </div>
+                </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <!-- 粉丝墙 -->
+    <div class="card mt-4">
+        <div class="card-header bg-light">
+            <h5 class="mb-0"><i class="bi bi-chat-heart text-primary me-2"></i>粉丝留言墙</h5>
+        </div>
+        <div class="card-body">
+            <!-- 留言表单 -->
+            <% if (user) { %>
+            <div class="mb-4">
+                <textarea class="form-control" id="fanMessage" rows="3" 
+                          placeholder="写下你对<%= artist.name %>的祝福和支持..."></textarea>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <div>
+                        <button class="btn btn-outline-primary btn-sm" onclick="addEmoji('❤️')">❤️</button>
+                        <button class="btn btn-outline-primary btn-sm" onclick="addEmoji('🔥')">🔥</button>
+                        <button class="btn btn-outline-primary btn-sm" onclick="addEmoji('🌟')">🌟</button>
+                    </div>
+                    <button class="btn btn-primary" onclick="postFanMessage()">
+                        <i class="bi bi-send me-1"></i>发布留言
+                    </button>
+                </div>
+            </div>
+            <% } else { %>
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle me-2"></i>
+                请<a href="/login">登录</a>后发表留言
+            </div>
+            <% } %>
+            
+            <!-- 留言列表 -->
+            <div id="fanMessages">
+                <div class="d-flex align-items-start mb-3">
+                    <img src="/images/avatars/user1.png" 
+                         class="rounded-circle me-3" 
+                         width="40" height="40">
+                    <div class="flex-grow-1">
+                        <div class="card">
+                            <div class="card-body py-2">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <strong>ARMY_Leader</strong>
+                                    <small class="text-muted">2小时前</small>
+                                </div>
+                                <p class="mb-0">永远支持<%= artist.name %>！你们是最棒的！❤️🔥</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 图片查看器模态框 -->
+<div class="modal fade" id="imageViewerModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-body text-center">
+                <img src="" alt="" class="img-fluid" id="modalImage">
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>
+
+<script>
+// 页面初始化
+document.addEventListener('DOMContentLoaded', function() {
+    initArtistPage();
+});
+
+function initArtistPage() {
+    // 关注按钮事件
+    const followBtn = document.getElementById('followArtistBtn');
+    if (followBtn) {
+        followBtn.addEventListener('click', function() {
+            const isFollowing = this.classList.contains('following');
+            const followerCount = document.getElementById('followerCount');
+            const followText = document.getElementById('followText');
+            
+            if (isFollowing) {
+                this.classList.remove('following', 'btn-success');
+                this.classList.add('btn-primary');
+                followText.textContent = '关注';
+                followerCount.textContent = (parseInt(followerCount.textContent.replace(/,/g, '')) - 1).toLocaleString();
+                showToast('已取消关注', 'info');
+            } else {
+                this.classList.remove('btn-primary');
+                this.classList.add('following', 'btn-success');
+                followText.textContent = '已关注';
+                followerCount.textContent = (parseInt(followerCount.textContent.replace(/,/g, '')) + 1).toLocaleString();
+                showToast('关注成功！', 'success');
+            }
+        });
+    }
+    
+    // 加载更多留言
+    loadFanMessages();
+}
+
+// 分享艺人
+function shareArtist() {
+    const artistName = '<%= artist.name %>';
+    const shareText = `我正在K-Pop Universe查看${artistName}的详情，快来看看吧！`;
+    
+    if (navigator.share) {
+        navigator.share({
+            title: artistName,
+            text: shareText,
+            url: window.location.href
+        });
+    } else {
+        navigator.clipboard.writeText(window.location.href);
+        showToast('链接已复制到剪贴板', 'success');
+    }
+}
+
+// 播放歌曲
+function playSong(songTitle) {
+    showToast(`开始播放: ${songTitle}`, 'success');
+}
+
+// 添加到歌单
+function addToPlaylist(songTitle) {
+    showToast(`已添加 ${songTitle} 到歌单`, 'success');
+}
+
+// 查看专辑
+function viewAlbum(albumId) {
+    showToast('正在加载专辑详情...', 'info');
+}
+
+// 播放MV
+function playMV(mvId) {
+    showToast('正在播放MV...', 'success');
+}
+
+// 打开图片
+function openImage(imageId) {
+    const modal = new bootstrap.Modal(document.getElementById('imageViewerModal'));
+    const modalImage = document.getElementById('modalImage');
+    
+    modalImage.src = `/images/gallery/<%= artist.name.toLowerCase() %>_${imageId}.jpg`;
+    modalImage.alt = `<%= artist.name %>照片${imageId}`;
+    
+    modal.show();
+}
+
+// 添加表情
+function addEmoji(emoji) {
+    const textarea = document.getElementById('fanMessage');
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const text = textarea.value;
+    
+    textarea.value = text.substring(0, start) + emoji + text.substring(end);
+    textarea.focus();
+    textarea.selectionStart = textarea.selectionEnd = start + emoji.length;
+}
+
+// 发布留言
+function postFanMessage() {
+    const textarea = document.getElementById('fanMessage');
+    const message = textarea.value.trim();
+    
+    if (!message) {
+        showToast('请输入留言内容', 'error');
+        return;
+    }
+    
+    const messagesContainer = document.getElementById('fanMessages');
+    const newMessage = document.createElement('div');
+    newMessage.className = 'd-flex align-items-start mb-3';
+    newMessage.innerHTML = `
+        <img src="/images/avatars/<%= user.avatar || 'default.png' %>" 
+             class="rounded-circle me-3" 
+             width="40" height="40">
+        <div class="flex-grow-1">
+            <div class="card">
+                <div class="card-body py-2">
+                    <div class="d-flex justify-content-between mb-1">
+                        <strong><%= user.username %></strong>
+                        <small class="text-muted">刚刚</small>
+                    </div>
+                    <p class="mb-0">${message}</p>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    messagesContainer.prepend(newMessage);
+    textarea.value = '';
+    
+    showToast('留言发布成功！', 'success');
+}
+
+// 加载粉丝留言
+function loadFanMessages() {
+    // 这里可以添加AJAX请求来加载更多留言
+}
+
+// 标签切换动画
+document.querySelectorAll('#artistTabs .nav-link').forEach(tab => {
+    tab.addEventListener('click', function() {
+        document.querySelectorAll('#artistTabs .nav-link').forEach(t => {
+            t.classList.remove('active');
+        });
+        this.classList.add('active');
+    });
+});
+
+// 页面滚动到对应标签
+const urlHash = window.location.hash;
+if (urlHash) {
+    const targetTab = document.querySelector(`#artistTabs button[data-bs-target="${urlHash}"]`);
+    if (targetTab) {
+        const tab = new bootstrap.Tab(targetTab);
+        tab.show();
+    }
+}
+</script>
+
+<style>
+.artist-header-card {
+    border: none;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+}
+
+.nav-tabs .nav-link {
+    border: none;
+    color: #666;
+    font-weight: 500;
+    padding: 1rem 1.5rem;
+    transition: all 0.3s;
+}
+
+.nav-tabs .nav-link:hover {
+    color: var(--primary-color);
+    background-color: rgba(var(--primary-color-rgb), 0.1);
+}
+
+.nav-tabs .nav-link.active {
+    color: var(--primary-color);
+    border-bottom: 3px solid var(--primary-color);
+    background-color: transparent;
+}
+
+.album-card, .mv-card, .gallery-card {
+    transition: transform 0.3s, box-shadow 0.3s;
+    border: none;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    cursor: pointer;
+}
+
+.album-card:hover, .mv-card:hover, .gallery-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+.mv-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.mv-card:hover .mv-overlay {
+    opacity: 1;
+}
+
+.mv-overlay .btn {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.fan-message {
+    animation: fadeInUp 0.3s ease;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#imageViewerModal .modal-body {
+    padding: 0;
+}
+
+#modalImage {
+    max-height: 80vh;
+    object-fit: contain;
+}
+
+@media (max-width: 768px) {
+    .artist-header-card .row {
+        text-align: center;
+    }
+    
+    .nav-tabs .nav-link {
+        padding: 0.75rem;
+        font-size: 0.9rem;
+    }
+    
+    .album-card, .mv-card, .gallery-card {
+        margin-bottom: 1rem;
+    }
+}
+</style>

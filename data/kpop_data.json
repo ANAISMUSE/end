@@ -1,0 +1,86 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "username": "kpopfan",
+      "email": "fan@test.com",
+      "password": "123456",
+      "avatar": "default.png",
+      "nickname": "K-Pop爱好者",
+      "gender": "male",
+      "country": "CN",
+      "bio": "热爱K-Pop音乐，喜欢BTS和BLACKPINK！",
+      "created_at": "2024-01-15T10:30:00Z"
+    },
+    {
+      "id": 2,
+      "username": "musiclover",
+      "email": "music@test.com",
+      "password": "123456",
+      "avatar": "user1.png",
+      "nickname": "音乐达人",
+      "gender": "female",
+      "country": "KR",
+      "bio": "专注于K-Pop音乐研究和分享",
+      "created_at": "2024-02-20T14:45:00Z"
+    }
+  ],
+  "songs": [
+    {
+      "id": 1,
+      "title": "Love Scenario",
+      "artist": "iKON",
+      "album": "Return",
+      "genre": "Hip-Hop",
+      "mood": "happy",
+      "cover": "ikons.jpg",
+      "release_date": "2018-01-25",
+      "duration": "3:29",
+      "popularity": 95
+    },
+    {
+      "id": 2,
+      "title": "Dynamite",
+      "artist": "BTS",
+      "album": "BE",
+      "genre": "Pop",
+      "mood": "energetic",
+      "cover": "bts.jpg",
+      "release_date": "2020-08-21",
+      "duration": "3:19",
+      "popularity": 98
+    },
+    {
+      "id": 3,
+      "title": "Kill This Love",
+      "artist": "BLACKPINK",
+      "album": "Kill This Love",
+      "genre": "Hip-Hop",
+      "mood": "powerful",
+      "cover": "bp.jpg",
+      "release_date": "2019-04-05",
+      "duration": "3:09",
+      "popularity": 92
+    }
+  ],
+  "communities": [
+    {
+      "id": 1,
+      "name": "SM Entertainment",
+      "logo": "sm.png",
+      "description": "SM家族粉丝社区，分享SM艺人的最新资讯和讨论",
+      "members": 12500,
+      "posts": 3400,
+      "created_at": "2023-01-10"
+    },
+    {
+      "id": 2,
+      "name": "YG Entertainment",
+      "logo": "yg.png",
+      "description": "YG家族粉丝社区，BLACKPINK、iKON等艺人的交流平台",
+      "members": 9800,
+      "posts": 2100,
+      "created_at": "2023-02-15"
+    }
+  ]
+}

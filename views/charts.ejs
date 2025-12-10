@@ -1,0 +1,551 @@
+<%- include('partials/header', { 
+    title: '实时榜单 - K-Pop Universe', 
+    currentPage: 'charts' 
+}) %>
+<%- include('partials/navbar', { user: user, currentPage: 'charts' }) %>
+
+<div class="container mt-4">
+    <!-- 页面标题 -->
+    <h1 class="h2 mb-4">
+        <i class="bi bi-trophy-fill text-warning me-2"></i>
+        实时榜单
+    </h1>
+
+    <!-- 榜单类型切换 -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <ul class="nav nav-pills nav-fill" id="chartTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="realtime-tab" data-bs-toggle="tab" 
+                            data-bs-target="#realtime" type="button" role="tab">
+                        <i class="bi bi-lightning-charge me-1"></i>实时音源
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="weekly-tab" data-bs-toggle="tab" 
+                            data-bs-target="#weekly" type="button" role="tab">
+                        <i class="bi bi-calendar-week me-1"></i>周榜
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="mv-tab" data-bs-toggle="tab" 
+                            data-bs-target="#mv" type="button" role="tab">
+                        <i class="bi bi-play-circle me-1"></i>MV点击榜
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="musicbank-tab" data-bs-toggle="tab" 
+                            data-bs-target="#musicbank" type="button" role="tab">
+                        <i class="bi bi-music-note-beamed me-1"></i>音乐银行
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 榜单内容 -->
+    <div class="tab-content" id="chartTabsContent">
+        <!-- 实时音源榜 -->
+        <div class="tab-pane fade show active" id="realtime" role="tabpanel">
+            <div class="row">
+                <!-- Melon -->
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">
+                                <i class="bi bi-phone me-2"></i>Melon实时榜
+                            </h5>
+                            <small>更新于: 16:30</small>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="list-group list-group-flush" id="melonChart">
+                                <!-- 动态加载Melon榜单 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Genie -->
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">
+                                <i class="bi bi-phone me-2"></i>Genie实时榜
+                            </h5>
+                            <small>更新于: 16:30</small>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="list-group list-group-flush" id="genieChart">
+                                <!-- 动态加载Genie榜单 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bugs -->
+                <div class="col-lg-4 col-md-12 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">
+                                <i class="bi bi-phone me-2"></i>Bugs实时榜
+                            </h5>
+                            <small>更新于: 16:30</small>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="list-group list-group-flush" id="bugsChart">
+                                <!-- 动态加载Bugs榜单 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 周榜 -->
+        <div class="tab-pane fade" id="weekly" role="tabpanel">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">本周热门歌曲</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-hover" id="weeklyChart">
+                        <thead>
+                            <tr>
+                                <th width="60">排名</th>
+                                <th>歌曲</th>
+                                <th>艺人</th>
+                                <th>流媒体</th>
+                                <th>下载</th>
+                                <th>总分</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- 动态加载周榜数据 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- MV点击榜 -->
+        <div class="tab-pane fade" id="mv" role="tabpanel">
+            <div class="row" id="mvCharts">
+                <!-- 动态加载MV榜单 -->
+            </div>
+        </div>
+
+        <!-- 音乐银行 -->
+        <div class="tab-pane fade" id="musicbank" role="tabpanel">
+            <div class="card">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0">音乐银行最新排名</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row" id="musicBankChart">
+                        <!-- 动态加载音乐银行排名 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 榜单说明 -->
+    <div class="card mt-4">
+        <div class="card-body">
+            <h5><i class="bi bi-info-circle text-primary me-2"></i>榜单说明</h5>
+            <p class="mb-0">
+                实时榜单每10分钟更新一次，综合了流媒体、下载、粉丝投票等数据。
+                周榜每周五更新，统计本周的综合表现。所有数据均为模拟数据，仅供参考。
+            </p>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>
+
+<script>
+// 页面初始化
+document.addEventListener('DOMContentLoaded', function() {
+    loadMelonChart();
+    loadGenieChart();
+    loadBugsChart();
+    loadWeeklyChart();
+    loadMVCharts();
+    loadMusicBankChart();
+});
+
+// 实时音源榜数据
+const realtimeCharts = {
+    melon: [
+        { rank: 1, title: 'Love Scenario', artist: 'iKON', change: 'up' },
+        { rank: 2, title: 'Dynamite', artist: 'BTS', change: 'same' },
+        { rank: 3, title: 'Kill This Love', artist: 'BLACKPINK', change: 'down' },
+        { rank: 4, title: 'Psycho', artist: 'Red Velvet', change: 'up' },
+        { rank: 5, title: 'Spring Day', artist: 'BTS', change: 'same' },
+        { rank: 6, title: 'Fancy', artist: 'TWICE', change: 'up' },
+        { rank: 7, title: 'Love Dive', artist: 'IVE', change: 'down' },
+        { rank: 8, title: 'Celebrity', artist: 'IU', change: 'same' },
+        { rank: 9, title: 'Next Level', artist: 'aespa', change: 'up' },
+        { rank: 10, title: 'Permission to Dance', artist: 'BTS', change: 'new' }
+    ],
+    genie: [
+        { rank: 1, title: 'Dynamite', artist: 'BTS', change: 'same' },
+        { rank: 2, title: 'Love Scenario', artist: 'iKON', change: 'up' },
+        { rank: 3, title: 'Kill This Love', artist: 'BLACKPINK', change: 'down' },
+        { rank: 4, title: 'Spring Day', artist: 'BTS', change: 'same' },
+        { rank: 5, title: 'Psycho', artist: 'Red Velvet', change: 'up' }
+    ],
+    bugs: [
+        { rank: 1, title: 'Love Scenario', artist: 'iKON', change: 'up' },
+        { rank: 2, title: 'Kill This Love', artist: 'BLACKPINK', change: 'same' },
+        { rank: 3, title: 'Psycho', artist: 'Red Velvet', change: 'up' },
+        { rank: 4, title: 'Dynamite', artist: 'BTS', change: 'down' },
+        { rank: 5, title: 'Spring Day', artist: 'BTS', change: 'same' }
+    ]
+};
+
+// 加载Melon榜单
+function loadMelonChart() {
+    const container = document.getElementById('melonChart');
+    container.innerHTML = realtimeCharts.melon.map(song => `
+        <div class="list-group-item d-flex align-items-center">
+            <div class="rank-badge me-3">
+                <span class="badge ${getRankBadgeClass(song.rank)}">
+                    ${song.rank}
+                </span>
+                <span class="change-icon ms-1">
+                    ${getChangeIcon(song.change)}
+                </span>
+            </div>
+            <div class="flex-grow-1">
+                <h6 class="mb-0">${song.title}</h6>
+                <small class="text-muted">${song.artist}</small>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-outline-primary btn-sm" onclick="playSong('${song.title}')">
+                    <i class="bi bi-play"></i>
+                </button>
+                <button class="btn btn-outline-primary btn-sm" onclick="addToPlaylist('${song.title}')">
+                    <i class="bi bi-plus"></i>
+                </button>
+            </div>
+        </div>
+    `).join('');
+}
+
+// 加载Genie榜单
+function loadGenieChart() {
+    const container = document.getElementById('genieChart');
+    container.innerHTML = realtimeCharts.genie.map(song => `
+        <div class="list-group-item d-flex align-items-center">
+            <div class="rank-badge me-3">
+                <span class="badge ${getRankBadgeClass(song.rank)}">
+                    ${song.rank}
+                </span>
+                <span class="change-icon ms-1">
+                    ${getChangeIcon(song.change)}
+                </span>
+            </div>
+            <div class="flex-grow-1">
+                <h6 class="mb-0">${song.title}</h6>
+                <small class="text-muted">${song.artist}</small>
+            </div>
+            <button class="btn btn-outline-primary btn-sm" onclick="showSongDetails('${song.title}')">
+                详情
+            </button>
+        </div>
+    `).join('');
+}
+
+// 加载Bugs榜单
+function loadBugsChart() {
+    const container = document.getElementById('bugsChart');
+    container.innerHTML = realtimeCharts.bugs.map(song => `
+        <div class="list-group-item d-flex align-items-center">
+            <div class="rank-badge me-3">
+                <span class="badge ${getRankBadgeClass(song.rank)}">
+                    ${song.rank}
+                </span>
+                <span class="change-icon ms-1">
+                    ${getChangeIcon(song.change)}
+                </span>
+            </div>
+            <div class="flex-grow-1">
+                <h6 class="mb-0">${song.title}</h6>
+                <small class="text-muted">${song.artist}</small>
+            </div>
+            <div class="progress" style="width: 60px; height: 5px;">
+                <div class="progress-bar bg-danger" style="width: ${100 - (song.rank - 1) * 10}%"></div>
+            </div>
+        </div>
+    `).join('');
+}
+
+// 加载周榜
+function loadWeeklyChart() {
+    const weeklyData = [
+        { rank: 1, title: 'Love Scenario', artist: 'iKON', streams: 1250000, downloads: 450000, score: 95 },
+        { rank: 2, title: 'Dynamite', artist: 'BTS', streams: 1180000, downloads: 420000, score: 92 },
+        { rank: 3, title: 'Kill This Love', artist: 'BLACKPINK', streams: 980000, downloads: 380000, score: 88 },
+        { rank: 4, title: 'Spring Day', artist: 'BTS', streams: 850000, downloads: 320000, score: 85 },
+        { rank: 5, title: 'Psycho', artist: 'Red Velvet', streams: 780000, downloads: 290000, score: 82 },
+        { rank: 6, title: 'Fancy', artist: 'TWICE', streams: 720000, downloads: 260000, score: 78 },
+        { rank: 7, title: 'Love Dive', artist: 'IVE', streams: 680000, downloads: 240000, score: 75 },
+        { rank: 8, title: 'Celebrity', artist: 'IU', streams: 620000, downloads: 220000, score: 72 },
+        { rank: 9, title: 'Next Level', artist: 'aespa', streams: 580000, downloads: 200000, score: 70 },
+        { rank: 10, title: 'Permission to Dance', artist: 'BTS', streams: 550000, downloads: 180000, score: 68 }
+    ];
+
+    const container = document.getElementById('weeklyChart').querySelector('tbody');
+    container.innerHTML = weeklyData.map(song => `
+        <tr>
+            <td>
+                <span class="badge ${getRankBadgeClass(song.rank)}">
+                    ${song.rank}
+                </span>
+            </td>
+            <td>
+                <strong>${song.title}</strong>
+            </td>
+            <td>${song.artist}</td>
+            <td>${(song.streams / 1000000).toFixed(1)}M</td>
+            <td>${(song.downloads / 1000).toFixed(0)}K</td>
+            <td>
+                <div class="d-flex align-items-center">
+                    <div class="progress flex-grow-1 me-2" style="height: 6px;">
+                        <div class="progress-bar bg-success" style="width: ${song.score}%"></div>
+                    </div>
+                    <span>${song.score}</span>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+// 加载MV榜单
+function loadMVCharts() {
+    const mvData = [
+        { rank: 1, title: 'Dynamite', artist: 'BTS', views: '1.5B', likes: '25M', days: 365 },
+        { rank: 2, title: 'Kill This Love', artist: 'BLACKPINK', views: '1.2B', likes: '20M', days: 450 },
+        { rank: 3, title: 'Boy With Luv', artist: 'BTS', views: '950M', likes: '18M', days: 540 },
+        { rank: 4, title: 'How You Like That', artist: 'BLACKPINK', views: '850M', likes: '16M', days: 180 }
+    ];
+
+    const container = document.getElementById('mvCharts');
+    container.innerHTML = mvData.map(mv => `
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-start mb-3">
+                        <div class="rank-display me-3">
+                            <span class="display-6 text-primary">${mv.rank}</span>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h5 class="card-title">${mv.title}</h5>
+                            <p class="card-text text-muted">${mv.artist}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="row text-center mb-3">
+                        <div class="col-4">
+                            <div class="display-6 text-primary">${mv.views}</div>
+                            <small class="text-muted">播放量</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="display-6 text-success">${mv.likes}</div>
+                            <small class="text-muted">点赞数</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="display-6 text-warning">${mv.days}</div>
+                            <small class="text-muted">发布天数</small>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary" onclick="watchMV('${mv.title}')">
+                            <i class="bi bi-play-circle me-1"></i>观看MV
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+// 加载音乐银行榜单
+function loadMusicBankChart() {
+    const musicBankData = [
+        { rank: 1, artist: 'BTS', song: 'Dynamite', score: 8500, isWinner: true },
+        { rank: 2, artist: 'BLACKPINK', song: 'Kill This Love', score: 7800, isWinner: false },
+        { rank: 3, artist: 'TWICE', song: 'Fancy', score: 7200, isWinner: false },
+        { rank: 4, artist: 'Red Velvet', song: 'Psycho', score: 6800, isWinner: false },
+        { rank: 5, artist: 'iKON', song: 'Love Scenario', score: 6500, isWinner: false }
+    ];
+
+    const container = document.getElementById('musicBankChart');
+    container.innerHTML = musicBankData.map(item => `
+        <div class="col-md-12 mb-3">
+            <div class="card ${item.isWinner ? 'border-warning' : ''}">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <span class="badge ${getRankBadgeClass(item.rank)} fs-6">
+                                ${item.rank}
+                            </span>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h5 class="mb-1">${item.artist} - ${item.song}</h5>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar bg-warning" 
+                                     style="width: ${(item.score / 8500) * 100}%"></div>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <div class="display-6 text-warning">${item.score}</div>
+                            <small class="text-muted">得分</small>
+                        </div>
+                    </div>
+                    ${item.isWinner ? `
+                    <div class="mt-2 text-center">
+                        <span class="badge bg-warning text-dark">
+                            <i class="bi bi-trophy me-1"></i>本周冠军
+                        </span>
+                    </div>
+                    ` : ''}
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+// 辅助函数：获取排名徽章样式
+function getRankBadgeClass(rank) {
+    switch(rank) {
+        case 1: return 'bg-danger';
+        case 2: return 'bg-primary';
+        case 3: return 'bg-success';
+        default: return 'bg-secondary';
+    }
+}
+
+// 辅助函数：获取变化图标
+function getChangeIcon(change) {
+    switch(change) {
+        case 'up': return '<i class="bi bi-arrow-up text-success"></i>';
+        case 'down': return '<i class="bi bi-arrow-down text-danger"></i>';
+        case 'same': return '<i class="bi bi-dash text-muted"></i>';
+        case 'new': return '<i class="bi bi-star text-warning"></i>';
+        default: return '';
+    }
+}
+
+// 播放歌曲
+function playSong(songTitle) {
+    showToast(`开始播放: ${songTitle}`, 'success');
+    // 这里可以添加播放逻辑
+}
+
+// 添加到歌单
+function addToPlaylist(songTitle) {
+    showToast(`已添加 ${songTitle} 到歌单`, 'success');
+}
+
+// 显示歌曲详情
+function showSongDetails(songTitle) {
+    showToast(`查看 ${songTitle} 的详情`, 'info');
+    // 这里可以跳转到歌曲详情页
+}
+
+// 观看MV
+function watchMV(title) {
+    showToast(`开始播放 ${title} 的MV`, 'success');
+    // 这里可以打开MV播放器
+}
+
+// 自动刷新榜单
+setInterval(() => {
+    const activeTab = document.querySelector('#chartTabs .nav-link.active').id;
+    if (activeTab === 'realtime-tab') {
+        showToast('榜单已更新', 'info');
+        loadMelonChart();
+        loadGenieChart();
+        loadBugsChart();
+    }
+}, 300000); // 每5分钟更新一次
+</script>
+
+<style>
+.rank-badge {
+    display: flex;
+    align-items: center;
+}
+
+.change-icon {
+    font-size: 0.8rem;
+}
+
+.list-group-item {
+    padding: 1rem;
+    border-left: none;
+    border-right: none;
+    transition: background-color 0.2s;
+}
+
+.list-group-item:hover {
+    background-color: rgba(var(--primary-color-rgb), 0.05);
+}
+
+.list-group-item:first-child {
+    border-top: none;
+}
+
+.list-group-item:last-child {
+    border-bottom: none;
+}
+
+#chartTabs .nav-link {
+    padding: 0.75rem 1rem;
+    font-weight: 500;
+    transition: all 0.3s;
+}
+
+#chartTabs .nav-link.active {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+#chartTabs .nav-link:hover:not(.active) {
+    background-color: rgba(var(--primary-color-rgb), 0.1);
+}
+
+.rank-display {
+    min-width: 60px;
+    text-align: center;
+}
+
+.table tbody tr:hover {
+    background-color: rgba(var(--primary-color-rgb), 0.05);
+    cursor: pointer;
+}
+
+.card-header {
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    .list-group-item {
+        flex-wrap: wrap;
+    }
+    
+    .btn-group {
+        margin-top: 0.5rem;
+        width: 100%;
+        justify-content: flex-end;
+    }
+    
+    .table-responsive {
+        font-size: 0.9rem;
+    }
+}
+</style>

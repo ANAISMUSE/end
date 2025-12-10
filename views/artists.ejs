@@ -1,0 +1,455 @@
+<%- include('partials/header', { 
+    title: '艺人库 - K-Pop Universe', 
+    currentPage: 'artists' 
+}) %>
+<%- include('partials/navbar', { user: user, currentPage: 'artists' }) %>
+
+<div class="container mt-4">
+    <!-- 页面标题和搜索 -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2 mb-0">
+            <i class="bi bi-person-badge-fill text-primary me-2"></i>
+            艺人库
+        </h1>
+        <div class="input-group" style="width: 300px;">
+            <input type="text" class="form-control" placeholder="搜索艺人..." id="artistSearch">
+            <button class="btn btn-outline-primary" onclick="searchArtists()">
+                <i class="bi bi-search"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- 筛选条件 -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label for="companyFilter" class="form-label">公司</label>
+                    <select class="form-select" id="companyFilter" onchange="filterArtists()">
+                        <option value="all">所有公司</option>
+                        <option value="SM">SM Entertainment</option>
+                        <option value="YG">YG Entertainment</option>
+                        <option value="JYP">JYP Entertainment</option>
+                        <option value="HYBE">HYBE Labels</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="typeFilter" class="form-label">类型</label>
+                    <select class="form-select" id="typeFilter" onchange="filterArtists()">
+                        <option value="all">所有类型</option>
+                        <option value="group">团体</option>
+                        <option value="solo">个人</option>
+                        <option value="duo">双人组</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="genderFilter" class="form-label">性别</label>
+                    <select class="form-select" id="genderFilter" onchange="filterArtists()">
+                        <option value="all">所有性别</option>
+                        <option value="male">男艺人</option>
+                        <option value="female">女艺人</option>
+                        <option value="mixed">混合</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="sortFilter" class="form-label">排序方式</label>
+                    <select class="form-select" id="sortFilter" onchange="sortArtists()">
+                        <option value="popular">按人气排序</option>
+                        <option value="name">按名称排序</option>
+                        <option value="debut">按出道时间排序</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 热门艺人 -->
+    <div class="mb-5">
+        <h3 class="mb-4 border-bottom pb-2">
+            <i class="bi bi-fire text-danger me-2"></i>热门艺人
+        </h3>
+        <div class="row g-4" id="hotArtists">
+            <!-- 热门艺人将在这里动态加载 -->
+        </div>
+    </div>
+
+    <!-- 所有艺人 -->
+    <div class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="mb-0">所有艺人</h3>
+            <div class="btn-group" role="group">
+                <button type="button" class="btn btn-outline-primary active" onclick="viewMode('grid')">
+                    <i class="bi bi-grid"></i>
+                </button>
+                <button type="button" class="btn btn-outline-primary" onclick="viewMode('list')">
+                    <i class="bi bi-list"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="row g-4" id="artistsGrid">
+            <% artists.forEach(artist => { %>
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="card artist-card h-100">
+                    <div class="position-relative">
+                        <img src="/images/artists/<%= artist.name.toLowerCase() %>.jpg" 
+                             class="card-img-top artist-image" 
+                             alt="<%= artist.name %>"
+                             style="height: 250px; object-fit: cover;">
+                        <div class="artist-overlay">
+                            <div class="btn-group">
+                                <button class="btn btn-light btn-sm" onclick="viewArtist(<%= artist.id %>)">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <button class="btn btn-light btn-sm favorite-artist" 
+                                        data-artist-id="<%= artist.id %>">
+                                    <i class="bi bi-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <span class="position-absolute top-0 start-0 m-2">
+                            <span class="badge bg-<%= getCompanyColor(artist.company) %>">
+                                <%= artist.company %>
+                            </span>
+                        </span>
+                    </div>
+                    <div class="card-body text-center">
+                        <h5 class="card-title mb-2"><%= artist.name %></h5>
+                        <p class="text-muted mb-3">
+                            <i class="bi bi-building me-1"></i><%= artist.company %>
+                        </p>
+                        <div class="artist-stats d-flex justify-content-around mb-3">
+                            <div>
+                                <h6 class="text-primary"><%= artist.members %></h6>
+                                <small class="text-muted">成员</small>
+                            </div>
+                            <div>
+                                <h6 class="text-success"><%= new Date(artist.debut).getFullYear() %></h6>
+                                <small class="text-muted">出道年份</small>
+                            </div>
+                            <div>
+                                <h6 class="text-warning">12</h6>
+                                <small class="text-muted">专辑</small>
+                            </div>
+                        </div>
+                        <div class="d-grid">
+                            <a href="/artist/<%= artist.id %>" class="btn btn-outline-primary">
+                                查看详情
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <% }); %>
+        </div>
+    </div>
+
+    <!-- 公司分布 -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="bi bi-pie-chart me-2"></i>公司分布</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-8">
+                    <canvas id="companyChart" width="400" height="200"></canvas>
+                </div>
+                <div class="col-md-4">
+                    <div class="list-group">
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            SM Entertainment
+                            <span class="badge bg-danger rounded-pill">8</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            YG Entertainment
+                            <span class="badge bg-dark rounded-pill">6</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            JYP Entertainment
+                            <span class="badge bg-info rounded-pill">5</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            HYBE Labels
+                            <span class="badge bg-success rounded-pill">7</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// 页面初始化
+document.addEventListener('DOMContentLoaded', function() {
+    loadHotArtists();
+    initFavoriteButtons();
+    initCompanyChart();
+});
+
+// 加载热门艺人
+function loadHotArtists() {
+    const hotArtists = [
+        { id: 1, name: 'BTS', company: 'HYBE', members: 7, image: 'bts.jpg', popularity: 95 },
+        { id: 2, name: 'BLACKPINK', company: 'YG', members: 4, image: 'blackpink.jpg', popularity: 92 },
+        { id: 3, name: 'TWICE', company: 'JYP', members: 9, image: 'twice.jpg', popularity: 88 },
+        { id: 4, name: 'EXO', company: 'SM', members: 9, image: 'exo.jpg', popularity: 85 }
+    ];
+
+    const container = document.getElementById('hotArtists');
+    container.innerHTML = hotArtists.map(artist => `
+        <div class="col-md-3">
+            <div class="card hot-artist-card">
+                <div class="position-relative">
+                    <img src="/images/artists/${artist.image}" 
+                         class="card-img-top" 
+                         alt="${artist.name}"
+                         style="height: 200px; object-fit: cover;">
+                    <div class="popularity-badge">
+                        <span class="badge bg-danger">
+                            <i class="bi bi-fire"></i> ${artist.popularity}%
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body text-center">
+                    <h5 class="card-title">${artist.name}</h5>
+                    <p class="text-muted mb-2">${artist.company}</p>
+                    <div class="progress mb-3" style="height: 5px;">
+                        <div class="progress-bar bg-danger" style="width: ${artist.popularity}%"></div>
+                    </div>
+                    <button class="btn btn-primary btn-sm" onclick="viewArtist(${artist.id})">
+                        <i class="bi bi-star me-1"></i>关注
+                    </button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+// 初始化收藏按钮
+function initFavoriteButtons() {
+    document.querySelectorAll('.favorite-artist').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const artistId = this.dataset.artistId;
+            const icon = this.querySelector('i');
+            
+            if (icon.classList.contains('bi-heart')) {
+                icon.classList.remove('bi-heart');
+                icon.classList.add('bi-heart-fill');
+                this.classList.add('favorited');
+                showToast('已添加到关注', 'success');
+            } else {
+                icon.classList.remove('bi-heart-fill');
+                icon.classList.add('bi-heart');
+                this.classList.remove('favorited');
+                showToast('已从关注移除', 'info');
+            }
+        });
+    });
+}
+
+// 搜索艺人
+function searchArtists() {
+    const searchTerm = document.getElementById('artistSearch').value.toLowerCase();
+    const artistCards = document.querySelectorAll('.artist-card');
+    
+    artistCards.forEach(card => {
+        const title = card.querySelector('.card-title').textContent.toLowerCase();
+        const company = card.querySelector('.text-muted').textContent.toLowerCase();
+        
+        if (title.includes(searchTerm) || company.includes(searchTerm)) {
+            card.closest('.col-xl-3').style.display = 'block';
+        } else {
+            card.closest('.col-xl-3').style.display = 'none';
+        }
+    });
+}
+
+// 筛选艺人
+function filterArtists() {
+    const company = document.getElementById('companyFilter').value;
+    const type = document.getElementById('typeFilter').value;
+    const gender = document.getElementById('genderFilter').value;
+    
+    const artistCards = document.querySelectorAll('.artist-card');
+    
+    artistCards.forEach(card => {
+        const companyBadge = card.querySelector('.badge').textContent;
+        const shouldShow = true; // 这里可以添加更复杂的筛选逻辑
+        
+        if (shouldShow) {
+            card.closest('.col-xl-3').style.display = 'block';
+        } else {
+            card.closest('.col-xl-3').style.display = 'none';
+        }
+    });
+    
+    showToast('筛选条件已应用', 'success');
+}
+
+// 排序艺人
+function sortArtists() {
+    const sortBy = document.getElementById('sortFilter').value;
+    const container = document.getElementById('artistsGrid');
+    const cards = Array.from(container.querySelectorAll('.col-xl-3'));
+    
+    cards.sort((a, b) => {
+        const artistA = a.querySelector('.artist-card');
+        const artistB = b.querySelector('.artist-card');
+        const nameA = artistA.querySelector('.card-title').textContent;
+        const nameB = artistB.querySelector('.card-title').textContent;
+        
+        if (sortBy === 'name') {
+            return nameA.localeCompare(nameB);
+        }
+        return 0;
+    });
+    
+    cards.forEach(card => container.appendChild(card));
+}
+
+// 查看艺人
+function viewArtist(artistId) {
+    window.location.href = `/artist/${artistId}`;
+}
+
+// 切换视图模式
+function viewMode(mode) {
+    const container = document.getElementById('artistsGrid');
+    const buttons = document.querySelectorAll('.btn-group .btn');
+    
+    buttons.forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    if (mode === 'list') {
+        container.classList.remove('row-cols-xl-3', 'row-cols-lg-4', 'row-cols-md-6');
+        container.classList.add('row-cols-1');
+        
+        // 转换为列表视图
+        const cards = container.querySelectorAll('.artist-card');
+        cards.forEach(card => {
+            card.classList.remove('h-100');
+            card.querySelector('.card-body').classList.add('d-flex', 'align-items-center');
+            card.querySelector('.artist-image').style.width = '150px';
+        });
+    } else {
+        container.classList.remove('row-cols-1');
+        container.classList.add('row-cols-xl-3', 'row-cols-lg-4', 'row-cols-md-6');
+        
+        // 转换回网格视图
+        const cards = container.querySelectorAll('.artist-card');
+        cards.forEach(card => {
+            card.classList.add('h-100');
+            card.querySelector('.card-body').classList.remove('d-flex', 'align-items-center');
+            card.querySelector('.artist-image').style.width = '100%';
+        });
+    }
+}
+
+// 初始化公司分布图
+function initCompanyChart() {
+    const ctx = document.getElementById('companyChart').getContext('2d');
+    const chart = new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: ['SM', 'YG', 'JYP', 'HYBE', '其他'],
+            datasets: [{
+                data: [30, 25, 20, 15, 10],
+                backgroundColor: [
+                    '#dc3545', // SM红
+                    '#212529', // YG黑
+                    '#0dcaf0', // JYP蓝
+                    '#198754', // HYBE绿
+                    '#6c757d'  // 其他灰
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+}
+</script>
+
+<style>
+.artist-card {
+    transition: transform 0.3s, box-shadow 0.3s;
+    border: none;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+}
+
+.artist-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+.artist-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.artist-card:hover .artist-overlay {
+    opacity: 1;
+}
+
+.hot-artist-card {
+    border: 2px solid transparent;
+    transition: all 0.3s;
+}
+
+.hot-artist-card:hover {
+    border-color: var(--primary-color);
+}
+
+.popularity-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+}
+
+.artist-stats h6 {
+    margin-bottom: 0;
+    font-weight: bold;
+}
+
+.favorite-artist.favorited {
+    color: var(--primary-color);
+}
+
+.badge.bg-danger { background-color: #dc3545 !important; }
+.badge.bg-dark { background-color: #212529 !important; }
+.badge.bg-info { background-color: #0dcaf0 !important; }
+.badge.bg-success { background-color: #198754 !important; }
+
+#artistSearch:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.25rem rgba(255, 64, 129, 0.25);
+}
+</style>
+
+<% function getCompanyColor(company) {
+    switch(company) {
+        case 'SM': return 'danger';
+        case 'YG': return 'dark';
+        case 'JYP': return 'info';
+        case 'HYBE': return 'success';
+        default: return 'secondary';
+    }
+} %>

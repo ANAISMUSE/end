@@ -1,0 +1,536 @@
+<%- include('partials/header', { 
+    title: community.name + ' - K-Pop Universe', 
+    currentPage: 'community' 
+}) %>
+<%- include('partials/navbar', { user: user, currentPage: 'communities' }) %>
+
+<div class="container mt-4">
+    <!-- 社区头部 -->
+    <div class="card mb-4">
+        <div class="card-body p-4">
+            <div class="row align-items-center">
+                <div class="col-md-2 text-center">
+                    <img src="/images/logos/<%= community.logo %>" 
+                         alt="<%= community.name %> Logo" 
+                         class="img-fluid rounded-circle shadow" 
+                         style="width: 120px; height: 120px;">
+                </div>
+                <div class="col-md-6">
+                    <h1 class="h2 mb-2"><%= community.name %></h1>
+                    <p class="text-muted mb-3">
+                        <i class="bi bi-building me-1"></i>韩国娱乐公司官方粉丝社区
+                    </p>
+                    <div class="d-flex gap-3">
+                        <span class="badge bg-primary">
+                            <i class="bi bi-people"></i> <%= community.members.toLocaleString() %> 成员
+                        </span>
+                        <span class="badge bg-success">
+                            <i class="bi bi-chat"></i> <%= community.posts %> 帖子
+                        </span>
+                        <span class="badge bg-warning">
+                            <i class="bi bi-lightning"></i> 今日活跃
+                        </span>
+                    </div>
+                </div>
+                <div class="col-md-4 text-end">
+                    <% if (user) { %>
+                    <div class="btn-group" role="group">
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createPostModal">
+                            <i class="bi bi-pencil me-1"></i>发帖
+                        </button>
+                        <button class="btn btn-outline-primary" id="joinCommunityBtn">
+                            <i class="bi bi-person-plus me-1"></i>加入社区
+                        </button>
+                    </div>
+                    <% } else { %>
+                    <a href="/login" class="btn btn-primary">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>登录加入
+                    </a>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- 主要内容区 -->
+        <div class="col-lg-8">
+            <!-- 帖子筛选 -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="btn-group" role="group">
+                            <button type="button" class="btn btn-outline-primary active" onclick="filterPosts('all')">
+                                全部
+                            </button>
+                            <button type="button" class="btn btn-outline-primary" onclick="filterPosts('hot')">
+                                <i class="bi bi-fire"></i> 热门
+                            </button>
+                            <button type="button" class="btn btn-outline-primary" onclick="filterPosts('new')">
+                                <i class="bi bi-clock"></i> 最新
+                            </button>
+                            <button type="button" class="btn btn-outline-primary" onclick="filterPosts('essence')">
+                                <i class="bi bi-star"></i> 精华
+                            </button>
+                        </div>
+                        <div class="input-group" style="width: 300px;">
+                            <input type="text" class="form-control" placeholder="搜索帖子..." id="postSearch">
+                            <button class="btn btn-outline-secondary" type="button" onclick="searchPosts()">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 帖子列表 -->
+            <div id="postsContainer">
+                <!-- 帖子将在这里动态加载 -->
+            </div>
+
+            <!-- 分页 -->
+            <nav aria-label="帖子分页" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item disabled">
+                        <a class="page-link" href="#">上一页</a>
+                    </li>
+                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                    <li class="page-item"><a class="page-link" href="#">2</a></li>
+                    <li class="page-item"><a class="page-link" href="#">3</a></li>
+                    <li class="page-item">
+                        <a class="page-link" href="#">下一页</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <!-- 侧边栏 -->
+        <div class="col-lg-4">
+            <!-- 社区介绍 -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>社区介绍</h5>
+                </div>
+                <div class="card-body">
+                    <p><%= community.name %>是韩国顶尖娱乐公司，旗下拥有众多知名艺人。</p>
+                    <ul class="list-unstyled mb-0">
+                        <li><i class="bi bi-check-circle text-success me-2"></i>官方认证社区</li>
+                        <li><i class="bi bi-check-circle text-success me-2"></i>最新资讯发布</li>
+                        <li><i class="bi bi-check-circle text-success me-2"></i>粉丝互动交流</li>
+                        <li><i class="bi bi-check-circle text-success me-2"></i>活动优先参与</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 热门话题 -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-hash me-2"></i>热门话题</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="#" class="badge bg-primary text-decoration-none">#回归预告</a>
+                        <a href="#" class="badge bg-primary text-decoration-none">#演唱会</a>
+                        <a href="#" class="badge bg-primary text-decoration-none">#MV解析</a>
+                        <a href="#" class="badge bg-primary text-decoration-none">#粉丝活动</a>
+                        <a href="#" class="badge bg-primary text-decoration-none">#专辑开箱</a>
+                        <a href="#" class="badge bg-primary text-decoration-none">#幕后花絮</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 活跃用户 -->
+            <div class="card">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0"><i class="bi bi-trophy me-2"></i>活跃用户</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <% const activeUsers = [
+                            { name: 'KpopMaster', posts: 245, avatar: 'user1.png' },
+                            { name: 'StarCollector', posts: 189, avatar: 'user2.png' },
+                            { name: 'MusicLover', posts: 156, avatar: 'user3.png' },
+                            { name: 'FanArtist', posts: 132, avatar: 'user4.png' },
+                            { name: 'NewbieFan', posts: 98, avatar: 'default.png' }
+                        ]; %>
+                        <% activeUsers.forEach(user => { %>
+                        <div class="list-group-item d-flex align-items-center">
+                            <img src="/images/avatars/<%= user.avatar %>" 
+                                 class="rounded-circle me-3" width="40" height="40">
+                            <div class="flex-grow-1">
+                                <h6 class="mb-0"><%= user.name %></h6>
+                                <small class="text-muted"><%= user.posts %> 帖子</small>
+                            </div>
+                            <span class="badge bg-success">活跃</span>
+                        </div>
+                        <% }); %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 发帖模态框 -->
+<div class="modal fade" id="createPostModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">在 <%= community.name %> 发布帖子</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="postForm">
+                    <div class="mb-3">
+                        <label for="postTitle" class="form-label">标题</label>
+                        <input type="text" class="form-control" id="postTitle" placeholder="请输入帖子标题" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="postContent" class="form-label">内容</label>
+                        <textarea class="form-control" id="postContent" rows="8" 
+                                  placeholder="请输入帖子内容（支持Markdown）" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="postTags" class="form-label">标签</label>
+                        <input type="text" class="form-control" id="postTags" 
+                               placeholder="输入标签，用逗号分隔（如：回归预告,演唱会,粉丝活动）">
+                    </div>
+                    <div class="mb-3">
+                        <label for="postImages" class="form-label">上传图片</label>
+                        <input type="file" class="form-control" id="postImages" multiple accept="image/*">
+                        <div id="imagePreview" class="mt-2"></div>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="postAnonymous">
+                        <label class="form-check-label" for="postAnonymous">匿名发布</label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" onclick="createPost()">发布帖子</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>
+
+<script>
+// 页面初始化
+document.addEventListener('DOMContentLoaded', function() {
+    loadPosts();
+    initCommunityButtons();
+});
+
+// 加载帖子
+async function loadPosts(filter = 'all') {
+    const posts = [
+        {
+            id: 1,
+            title: 'BTS宣布2024世界巡演！首站首尔',
+            author: 'ARMY_Leader',
+            avatar: 'user1.png',
+            time: '2小时前',
+            content: 'BTS刚刚官方宣布了2024年世界巡演计划，将从首尔开始，途经北美、欧洲、亚洲等多个地区。这是他们时隔两年的再次大型巡演！',
+            likes: 1250,
+            comments: 342,
+            views: 5489,
+            isHot: true,
+            tags: ['演唱会', 'BTS', '公告']
+        },
+        {
+            id: 2,
+            title: 'BLACKPINK新专辑概念解析',
+            author: 'BLINK_Expert',
+            avatar: 'user2.png',
+            time: '5小时前',
+            content: '从预告片中可以看出，这次新专辑延续了BLACKPINK一贯的girl crush风格，但加入了更多实验性元素。大家觉得如何？',
+            likes: 892,
+            comments: 215,
+            views: 3214,
+            isHot: true,
+            tags: ['回归', 'BLACKPINK', '解析']
+        },
+        {
+            id: 3,
+            title: 'SM家族演唱会门票购买指南',
+            author: 'SM_Fan',
+            avatar: 'user3.png',
+            time: '1天前',
+            content: 'SM家族演唱会门票将于本周五开售，这里整理了一些购买技巧和注意事项，希望能帮助到大家！',
+            likes: 567,
+            comments: 89,
+            views: 1987,
+            isHot: false,
+            tags: ['演唱会', '门票', '指南']
+        }
+    ];
+
+    const container = document.getElementById('postsContainer');
+    
+    // 根据筛选条件过滤帖子
+    let filteredPosts = posts;
+    if (filter === 'hot') {
+        filteredPosts = posts.filter(post => post.isHot);
+    } else if (filter === 'new') {
+        // 这里可以按时间排序
+    }
+    
+    container.innerHTML = filteredPosts.map(post => `
+        <div class="card mb-4 post-card">
+            <div class="card-body">
+                <div class="d-flex align-items-start mb-3">
+                    <img src="/images/avatars/${post.avatar}" 
+                         class="rounded-circle me-3" 
+                         width="50" height="50">
+                    <div class="flex-grow-1">
+                        <h5 class="card-title mb-1">
+                            <a href="/post/${post.id}" class="text-decoration-none">${post.title}</a>
+                            ${post.isHot ? '<span class="badge bg-danger ms-2"><i class="bi bi-fire"></i> 热门</span>' : ''}
+                        </h5>
+                        <div class="d-flex align-items-center">
+                            <small class="text-muted me-3">
+                                <i class="bi bi-person"></i> ${post.author}
+                            </small>
+                            <small class="text-muted">
+                                <i class="bi bi-clock"></i> ${post.time}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                
+                <p class="card-text mb-3">${post.content}</p>
+                
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    ${post.tags.map(tag => 
+                        `<span class="badge bg-primary">#${tag}</span>`
+                    ).join('')}
+                </div>
+                
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="likePost(${post.id})">
+                            <i class="bi bi-heart"></i> 赞 (${post.likes})
+                        </button>
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="showComments(${post.id})">
+                            <i class="bi bi-chat"></i> 评论 (${post.comments})
+                        </button>
+                        <button type="button" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-share"></i> 分享
+                        </button>
+                    </div>
+                    <small class="text-muted">
+                        <i class="bi bi-eye"></i> ${post.views.toLocaleString()} 浏览
+                    </small>
+                </div>
+                
+                <!-- 评论区域（默认隐藏） -->
+                <div class="comments-section mt-3 d-none" id="comments-${post.id}">
+                    <div class="border-top pt-3">
+                        <div class="mb-3">
+                            <textarea class="form-control" placeholder="写下你的评论..." rows="2"></textarea>
+                            <button class="btn btn-primary btn-sm mt-2" onclick="submitComment(${post.id})">
+                                发表评论
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+// 初始化社区按钮
+function initCommunityButtons() {
+    const joinBtn = document.getElementById('joinCommunityBtn');
+    if (joinBtn) {
+        joinBtn.addEventListener('click', function() {
+            if (this.classList.contains('joined')) {
+                leaveCommunity();
+            } else {
+                joinCommunity();
+            }
+        });
+    }
+}
+
+// 加入社区
+function joinCommunity() {
+    const joinBtn = document.getElementById('joinCommunityBtn');
+    joinBtn.innerHTML = '<i class="bi bi-check-circle me-1"></i>已加入';
+    joinBtn.classList.remove('btn-outline-primary');
+    joinBtn.classList.add('btn-success', 'joined');
+    
+    showToast(`成功加入 ${'<%= community.name %>'}`, 'success');
+}
+
+// 离开社区
+function leaveCommunity() {
+    if (confirm('确定要离开这个社区吗？')) {
+        const joinBtn = document.getElementById('joinCommunityBtn');
+        joinBtn.innerHTML = '<i class="bi bi-person-plus me-1"></i>加入社区';
+        joinBtn.classList.remove('btn-success', 'joined');
+        joinBtn.classList.add('btn-outline-primary');
+        
+        showToast(`已离开 ${'<%= community.name %>'}`, 'info');
+    }
+}
+
+// 筛选帖子
+function filterPosts(type) {
+    // 更新按钮状态
+    document.querySelectorAll('.btn-group .btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    
+    loadPosts(type);
+}
+
+// 搜索帖子
+function searchPosts() {
+    const searchTerm = document.getElementById('postSearch').value.toLowerCase();
+    const postCards = document.querySelectorAll('.post-card');
+    
+    postCards.forEach(card => {
+        const title = card.querySelector('.card-title').textContent.toLowerCase();
+        const content = card.querySelector('.card-text').textContent.toLowerCase();
+        
+        if (title.includes(searchTerm) || content.includes(searchTerm)) {
+            card.style.display = 'block';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+
+// 点赞帖子
+function likePost(postId) {
+    const likeBtn = event.target.closest('button');
+    const likeText = likeBtn.querySelector('i').nextSibling;
+    const currentLikes = parseInt(likeText.textContent.match(/\d+/)[0]);
+    
+    if (likeBtn.classList.contains('liked')) {
+        likeBtn.classList.remove('liked');
+        likeText.textContent = ` 赞 (${currentLikes - 1})`;
+    } else {
+        likeBtn.classList.add('liked');
+        likeText.textContent = ` 赞 (${currentLikes + 1})`;
+    }
+    
+    showToast('点赞成功！', 'success');
+}
+
+// 显示评论
+function showComments(postId) {
+    const commentsSection = document.getElementById(`comments-${postId}`);
+    commentsSection.classList.toggle('d-none');
+}
+
+// 提交评论
+function submitComment(postId) {
+    const textarea = event.target.previousElementSibling;
+    const comment = textarea.value.trim();
+    
+    if (!comment) {
+        showToast('请输入评论内容', 'error');
+        return;
+    }
+    
+    // 这里可以添加AJAX请求来提交评论
+    console.log('提交评论:', { postId, comment });
+    
+    textarea.value = '';
+    showToast('评论发表成功！', 'success');
+}
+
+// 创建帖子
+function createPost() {
+    const title = document.getElementById('postTitle').value.trim();
+    const content = document.getElementById('postContent').value.trim();
+    const tags = document.getElementById('postTags').value.split(',').map(tag => tag.trim()).filter(tag => tag);
+    
+    if (!title || !content) {
+        showToast('请填写标题和内容', 'error');
+        return;
+    }
+    
+    // 这里可以添加AJAX请求来创建帖子
+    console.log('创建帖子:', { title, content, tags });
+    
+    // 关闭模态框
+    bootstrap.Modal.getInstance(document.getElementById('createPostModal')).hide();
+    
+    // 重置表单
+    document.getElementById('postForm').reset();
+    document.getElementById('imagePreview').innerHTML = '';
+    
+    showToast('帖子发布成功！', 'success');
+    
+    // 重新加载帖子
+    setTimeout(() => {
+        loadPosts();
+    }, 1000);
+}
+
+// 图片预览
+document.getElementById('postImages').addEventListener('change', function(e) {
+    const preview = document.getElementById('imagePreview');
+    preview.innerHTML = '';
+    
+    Array.from(e.target.files).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = document.createElement('img');
+            img.src = e.target.result;
+            img.className = 'img-thumbnail me-2 mb-2';
+            img.style.width = '100px';
+            img.style.height = '100px';
+            preview.appendChild(img);
+        }
+        reader.readAsDataURL(file);
+    });
+});
+</script>
+
+<style>
+.post-card {
+    transition: box-shadow 0.3s;
+    border: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.post-card:hover {
+    box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+}
+
+.post-card .btn-outline-primary.liked {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.comments-section {
+    animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.bg-gradient-primary {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+}
+
+#postImages:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.25rem rgba(255, 64, 129, 0.25);
+}
+</style>

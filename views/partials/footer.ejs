@@ -1,0 +1,276 @@
+<!-- 回到顶部按钮 -->
+<button id="backToTop" class="btn" title="回到顶部">
+    <i class="bi bi-arrow-up-short" style="font-size: 24px;"></i>
+</button>
+
+<!-- 主题切换按钮 -->
+<button id="themeToggle" class="btn" title="切换主题">
+    <i class="bi bi-moon-fill" id="themeIcon" style="font-size: 20px;"></i>
+</button>
+
+<!-- 页脚 -->
+<footer class="footer mt-5">
+    <div class="container">
+        <div class="footer-content">
+            <!-- 关于我们 -->
+            <div class="footer-section">
+                <h3>关于 K-Pop Universe</h3>
+                <p>致力于打造最专业的韩娱文化社区与音乐推荐平台，为K-Pop爱好者提供最新资讯、音乐推荐和粉丝交流空间。</p>
+                <div class="social-links mt-3">
+                    <a href="#" class="text-light me-3"><i class="bi bi-wechat"></i></a>
+                    <a href="#" class="text-light me-3"><i class="bi bi-weibo"></i></a>
+                    <a href="#" class="text-light me-3"><i class="bi bi-github"></i></a>
+                    <a href="#" class="text-light"><i class="bi bi-envelope"></i></a>
+                </div>
+            </div>
+            
+            <!-- 快速链接 -->
+            <div class="footer-section">
+                <h3>快速链接</h3>
+                <ul class="list-unstyled">
+                    <li><a href="/" class="text-light text-decoration-none">首页</a></li>
+                    <li><a href="/recommend" class="text-light text-decoration-none">音乐推荐</a></li>
+                    <li><a href="/communities" class="text-light text-decoration-none">粉丝社区</a></li>
+                    <li><a href="/charts" class="text-light text-decoration-none">实时榜单</a></li>
+                    <li><a href="/news" class="text-light text-decoration-none">最新资讯</a></li>
+                </ul>
+            </div>
+            
+            <!-- 热门社区 -->
+            <div class="footer-section">
+                <h3>热门社区</h3>
+                <ul class="list-unstyled">
+                    <li><a href="/community/1" class="text-light text-decoration-none">SM家族社区</a></li>
+                    <li><a href="/community/2" class="text-light text-decoration-none">YG家族社区</a></li>
+                    <li><a href="/community/3" class="text-light text-decoration-none">JYP家族社区</a></li>
+                    <li><a href="/community/4" class="text-light text-decoration-none">HYBE家族社区</a></li>
+                </ul>
+            </div>
+            
+            <!-- 联系我们 -->
+            <div class="footer-section">
+                <h3>联系我们</h3>
+                <p><i class="bi bi-envelope me-2"></i> contact@kpopuniverse.com</p>
+                <p><i class="bi bi-telephone me-2"></i> +86 400-123-4567</p>
+                <p><i class="bi bi-geo-alt me-2"></i> 北京市朝阳区韩娱大厦</p>
+            </div>
+        </div>
+        
+        <div class="footer-bottom text-center mt-4">
+            <p class="mb-0">&copy; 2024 K-Pop Universe. 所有权利保留。</p>
+            <p class="mt-2">
+                <a href="#" class="text-light me-3">隐私政策</a>
+                <a href="#" class="text-light me-3">服务条款</a>
+                <a href="#" class="text-light">Cookie政策</a>
+            </p>
+        </div>
+    </div>
+</footer>
+
+<!-- Bootstrap JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<!-- 自定义JavaScript -->
+<script src="/js/carousel.js"></script>
+<script src="/js/main.js"></script>
+
+<!-- 回到顶部和主题切换功能 -->
+<script>
+// 回到顶部功能
+document.addEventListener('DOMContentLoaded', function() {
+    const backToTopBtn = document.getElementById('backToTop');
+    
+    // 监听滚动事件，显示/隐藏按钮
+    window.addEventListener('scroll', function() {
+        if (window.pageYOffset > 300) {
+            backToTopBtn.style.display = 'block';
+            backToTopBtn.style.opacity = '1';
+        } else {
+            backToTopBtn.style.opacity = '0';
+            setTimeout(() => {
+                if (window.pageYOffset <= 300) {
+                    backToTopBtn.style.display = 'none';
+                }
+            }, 300);
+        }
+    });
+    
+    // 点击回到顶部
+    backToTopBtn.addEventListener('click', function() {
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+    });
+});
+
+// 主题切换功能
+document.addEventListener('DOMContentLoaded', function() {
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const body = document.body;
+    
+    // 从 localStorage 读取保存的主题
+    const savedTheme = localStorage.getItem('kpop-theme');
+    if (savedTheme === 'dark') {
+        applyDarkTheme();
+    }
+    
+    // 应用暗色主题
+    function applyDarkTheme() {
+        body.classList.add('dark-theme');
+        themeIcon.classList.remove('bi-moon-fill');
+        themeIcon.classList.add('bi-sun-fill');
+    }
+    
+    // 应用亮色主题
+    function applyLightTheme() {
+        body.classList.remove('dark-theme');
+        themeIcon.classList.remove('bi-sun-fill');
+        themeIcon.classList.add('bi-moon-fill');
+    }
+    
+    // 切换主题
+    themeToggle.addEventListener('click', function() {
+        if (body.classList.contains('dark-theme')) {
+            applyLightTheme();
+            localStorage.setItem('kpop-theme', 'light');
+            showToast('已切换到亮色主题 ☀️', 'info');
+        } else {
+            applyDarkTheme();
+            localStorage.setItem('kpop-theme', 'dark');
+            showToast('已切换到暗色主题 🌙', 'info');
+        }
+    });
+});
+
+// Toast 提示函数
+function showToast(message, type = 'info') {
+    // 移除旧的 toast
+    const oldToast = document.querySelector('.custom-toast');
+    if (oldToast) oldToast.remove();
+    
+    // 创建新 toast
+    const toast = document.createElement('div');
+    toast.className = `custom-toast alert alert-${type}`;
+    toast.innerHTML = `
+        <i class="bi bi-check-circle-fill me-2"></i>
+        ${message}
+    `;
+    
+    document.body.appendChild(toast);
+    
+    // 显示动画
+    setTimeout(() => toast.classList.add('show'), 10);
+    
+    // 3秒后移除
+    setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
+}
+</script>
+
+<% if (currentPage === 'recommend') { %>
+<script>
+    // 推荐页面特定脚本
+    document.addEventListener('DOMContentLoaded', function() {
+        // 心情过滤
+        const moodFilters = document.querySelectorAll('.mood-filter');
+        moodFilters.forEach(filter => {
+            filter.addEventListener('click', function(e) {
+                e.preventDefault();
+                const mood = this.dataset.mood;
+                
+                // 更新UI
+                moodFilters.forEach(f => f.classList.remove('active'));
+                this.classList.add('active');
+                
+                // 过滤歌曲
+                filterSongs(mood);
+            });
+        });
+        
+        // 歌曲过滤函数
+        async function filterSongs(mood) {
+            try {
+                const response = await fetch(`/api/songs?mood=${mood}`);
+                const songs = await response.json();
+                updateSongGrid(songs);
+            } catch (error) {
+                console.error('过滤失败:', error);
+            }
+        }
+        
+        // 更新歌曲网格
+        function updateSongGrid(songs) {
+            const grid = document.querySelector('.song-grid');
+            grid.innerHTML = songs.map(song => `
+                <div class="song-card">
+                    <img src="/images/covers/${song.cover}" alt="${song.title}" 
+                         class="song-cover" loading="lazy">
+                    <div class="song-info">
+                        <h4 class="song-title">${song.title}</h4>
+                        <p class="song-artist">${song.artist}</p>
+                        <div class="d-flex justify-content-between align-items-center mt-2">
+                            <span class="badge bg-primary">${song.genre}</span>
+                            <button class="btn btn-sm btn-outline-primary favorite-btn" 
+                                    data-song-id="${song.id}">
+                                <i class="bi bi-heart"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+    });
+</script>
+<% } %>
+
+<% if (currentPage === 'home') { %>
+<script>
+    // 首页特定脚本
+    document.addEventListener('DOMContentLoaded', function() {
+        // 初始化轮播图
+        const mainCarousel = new KPopCarousel('mainCarousel', {
+            autoplay: true,
+            interval: 5000,
+            indicators: true,
+            controls: true
+        });
+        
+        // 今日推荐播放器
+        const player = document.getElementById('todayRecommendPlayer');
+        const playBtn = document.getElementById('playBtn');
+        const progressBar = document.getElementById('progressBar');
+        let isPlaying = false;
+        
+        if (playBtn && player) {
+            playBtn.addEventListener('click', function() {
+                if (isPlaying) {
+                    player.pause();
+                    this.innerHTML = '<i class="bi bi-play-fill"></i>';
+                } else {
+                    player.play();
+                    this.innerHTML = '<i class="bi bi-pause-fill"></i>';
+                }
+                isPlaying = !isPlaying;
+            });
+            
+            // 更新进度条
+            player.addEventListener('timeupdate', function() {
+                const progress = (this.currentTime / this.duration) * 100;
+                if (progressBar) progressBar.style.width = progress + '%';
+            });
+            
+            // 歌曲结束
+            player.addEventListener('ended', function() {
+                playBtn.innerHTML = '<i class="bi bi-play-fill"></i>';
+                isPlaying = false;
+                if (progressBar) progressBar.style.width = '0%';
+            });
+        }
+    });
+</script>
+<% } %>
+</body>
+</html>
